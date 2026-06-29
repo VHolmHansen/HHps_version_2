@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="front_page_style.css">
+</head>
+<body>
+    <div class="top_bar">
+        <h1 class="title_top_bar">Kæmpe titel</h1>
+    </div>
+    <div class="container">
+        <div class="sidebar">
+            <button class="sidebar-buttons">
+                1 File
+            </button>
+            <button class="sidebar-buttons">
+                2 File
+            </button>
+            <button class="sidebar-buttons">
+                3 File
+            </button>
+        </div>
+        <div class="main_window">
+            <div class="upload_section">
+                <input type="file" id="file_input" hidden>
+                <button onclick="document.getElementById('file_input').click()" class="upload-button">
+                    Upload file
+                </button>
+                <span id="file_name">No file chosen</span>
+            </div>
+        </div>
+    </div>
+    <div class="bottom_bar">
+        <h1 class="title_bottom_bar">mindre titel</h1>
+    </div>
+</body>
+</html>
