@@ -1,0 +1,57 @@
+/*
+color combo:
+- #2D336B
+- #FFF2F2
+https://www.reddit.com/r/graphic_design/comments/1inz58w/best_color_combinations_001/
+ */
+
+body {
+    margin: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.top_bar {
+    height: 7.5%;
+    background-color: #2D336B;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    justify-content: center;
+}
+.title_top_bar{
+    margin: 0;               /* h1 has default margin, zero it out */
+    color: #FFF2F2;
+    font-size: 24px;
+}
+.container {
+    display: flex;
+    width: 100%;
+    flex: 1;
+}
+
+.bottom_bar {
+    height: 7.5%;
+    background-color: #2D336B;
+    display: flex;
+    align-items: center;
+    padding-left: 16px;
+    justify-content: center;
+}
+.title_bottom_bar{
+    margin: 0;               /* h1 has default margin, zero it out */
+    color: #FFF2F2;
+    font-size: 18px;
+}
+.sidebar {
+    width: 30%;
+    background-color: #2D336B;
+}
+
+.main_window {
+    width: 70%;
+    background-color: #2D336B;
+}
