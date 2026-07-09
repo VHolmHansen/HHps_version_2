@@ -3,9 +3,10 @@ use polars::prelude::*;
 use std::io::Cursor;
 use std::sync::Mutex;
 use tauri::State;
+use std::sync::RwLock;
 
 pub struct AppState {
-    pub df: Mutex<Option<DataFrame>>,
+    pub df: RwLock<Option<DataFrame>>,
 }
 
 #[tauri::command]
@@ -51,10 +52,14 @@ fn load_excel(
     let df = DataFrame::new(columns).expect("failed to create dataframe");
 
     // Save the DataFrame into state
-    *state.df.lock().unwrap() = Some(df);
+    *state.df.write().unwrap() = Some(df);
 
     // Return column names to TypeScript
     headers
+}
+#[tauri::command]
+fn clear_file(state: State<AppState>){
+    *state.df.write().unwrap() = None;
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -62,8 +67,8 @@ pub fn run() {
     tauri::Builder::default()
         // AppState functions as a global singleton
         // when load_excel is called, the df is overriden with an actual df
-        .manage(AppState { df: Mutex::new(None) })  // register state
-        .invoke_handler(tauri::generate_handler![load_excel])
+        .manage(AppState { df: RwLock::new(None) })  // register state
+        .invoke_handler(tauri::generate_handler![load_excel, clear_file])
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
