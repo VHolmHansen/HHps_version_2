@@ -87,3 +87,101 @@ body {
     color: #FFF2F2;
     border-color: #2D336B;
 }
+.column_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px;
+}
+
+.column_tag {
+    background-color: darkslateblue;
+    color: #FFF2F2;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.col_name {
+    font-size: 13px;
+    color: #FFF2F2;
+}
+
+.col_type {
+    font-size: 11px;
+    color: #FFF2F2;
+    opacity: 0.6;
+}
+.rules_section {
+    padding: 16px;
+    border-top: 1px solid darkblue;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rules_footer {
+    display: flex;
+    gap: 8px;
+}
+
+.rule_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: darkslateblue;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.rule_row select, .rule_row input {
+    background-color: #2D336B;
+    color: #FFF2F2;
+    border: 1px solid darkblue;
+    border-radius: 4px;
+    padding: 4px 8px;
+    height: 28px;
+    font-size: 13px;
+}
+
+.rule_row select {
+    cursor: pointer;
+}
+
+.rule_delete_btn {
+    background: none;
+    border: none;
+    color: #FFF2F2;
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0.7;
+    margin-left: auto;
+}
+
+.rule_delete_btn:hover {
+    opacity: 1;
+}
+
+.add-rule-button {
+    background-color: darkslateblue;
+    color: #FFF2F2;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 16px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.run-button {
+    background-color: #4CAF50;
+    color: #FFF2F2;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 16px;
+    cursor: pointer;
+    font-size: 13px;
+}

@@ -1,9 +1,10 @@
-use calamine::{Reader, Xlsx, open_workbook_from_rs};
+use calamine::{Reader, Xlsx, open_workbook_from_rs, Data};
 use polars::prelude::*;
 use std::io::Cursor;
 use std::sync::Mutex;
 use tauri::State;
 use std::sync::RwLock;
+use chrono::NaiveDate;
 
 pub struct AppState {
     pub df: RwLock<Option<DataFrame>>,
@@ -14,7 +15,7 @@ fn load_excel(
     file_name: String,
     file_bytes: Vec<u8>,
     state: State<AppState>
-) -> Vec<String> {
+) -> Vec<(String, String)> {
     let cursor = Cursor::new(file_bytes);
 
     let mut workbook: Xlsx<_> = open_workbook_from_rs(cursor)
@@ -34,28 +35,62 @@ fn load_excel(
         .map(|c| c.to_string())
         .collect();
 
-    let all_rows: Vec<Vec<String>> = rows
-        .map(|row| row.iter().map(|c| c.to_string()).collect())
-        .collect();
+    // collect into columns instead of rows
+    let mut columns_data: Vec<Vec<Data>> = vec![vec![]; headers.len()];
+    for row in rows {
+        for (col_idx, cell) in row.iter().enumerate() {
+            if col_idx < headers.len() {
+                columns_data[col_idx].push(cell.clone());
+            }
+        }
+    }
 
-    let series: Vec<Series> = (0..headers.len())
-        .map(|col_idx| {
-            let values: Vec<String> = all_rows
-                .iter()
-                .map(|row| row.get(col_idx).cloned().unwrap_or_default())
-                .collect();
-            Series::new(headers[col_idx].as_str().into(), values)
-        })
-        .collect();
+    // build each series by checking what type the data actually is
+    let series: Vec<Series> = headers.iter().enumerate().map(|(col_idx, name)| {
+        let col_data = &columns_data[col_idx];
+
+        let first_non_empty = col_data.iter().find(|c| !matches!(c, Data::Empty));
+
+        match first_non_empty {
+            Some(Data::Float(_)) | Some(Data::Int(_)) => {
+                let values: Vec<Option<f64>> = col_data.iter().map(|c| match c {
+                    Data::Float(f) => Some(*f),
+                    Data::Int(i) => Some(*i as f64),
+                    _ => None,
+                }).collect();
+                Series::new(name.as_str().into(), values)
+            },
+            _ => {
+                let values: Vec<Option<String>> = col_data.iter().map(|c| match c {
+                    Data::Empty => None,
+                    other => Some(other.to_string()),
+                }).collect();
+                Series::new(name.as_str().into(), values)
+            }
+        }
+    }).collect();
 
     let columns: Vec<Column> = series.into_iter().map(Column::from).collect();
     let df = DataFrame::new(columns).expect("failed to create dataframe");
+    println!("{:?}", df.clone());
+    // and at the end instead of just returning headers:
+    let type_names: Vec<(String, String)> = headers.iter().enumerate().map(|(col_idx, name)| {
+        let col_data = &columns_data[col_idx];
+        let first_non_empty = col_data.iter().find(|c| !matches!(c, Data::Empty));
 
-    // Save the DataFrame into state
+        let type_name = match first_non_empty {
+            Some(Data::Float(_)) | Some(Data::Int(_)) => "number".to_string(),
+            Some(Data::Bool(_)) => "boolean".to_string(),
+            Some(Data::DateTime(_)) => "date".to_string(),
+            _ => "text".to_string(),
+        };
+
+        (name.clone(), type_name)
+    }).collect();
+
     *state.df.write().unwrap() = Some(df);
 
-    // Return column names to TypeScript
-    headers
+    type_names
 }
 #[tauri::command]
 fn clear_file(state: State<AppState>){
