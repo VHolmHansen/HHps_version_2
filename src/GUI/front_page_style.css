@@ -1,9 +1,7 @@
 /*
-color combo:
-- #2D336B
-- #FFF2F2
+color combos
 https://www.reddit.com/r/graphic_design/comments/1inz58w/best_color_combinations_001/
- */
+*/
 
 body {
     margin: 0;
@@ -16,16 +14,16 @@ body {
 
 .top_bar {
     height: 7.5%;
-    background-color: #2D336B;
+    background-color: #FFF6DA;
     display: flex;
     align-items: center;
     padding-left: 16px;
     justify-content: center;
-    border-bottom: darkblue solid 2px;
+    border-bottom: #E3D4A8 solid 2px;
 }
-.title_top_bar{
-    margin: 0;               /* h1 has default margin, zero it out */
-    color: #FFF2F2;
+.title_top_bar {
+    margin: 0;
+    color: #7C3636;
     font-size: 24px;
 }
 .container {
@@ -36,39 +34,41 @@ body {
 
 .bottom_bar {
     height: 7.5%;
-    background-color: #2D336B;
+    background-color: #FFF6DA;
     display: flex;
     align-items: center;
     padding-left: 16px;
     justify-content: center;
-    border-top: darkblue solid 2px;
+    border-top: #E3D4A8 solid 2px;
 }
-.title_bottom_bar{
-    margin: 0;               /* h1 has default margin, zero it out */
-    color: #FFF2F2;
+.title_bottom_bar {
+    margin: 0;
+    color: #7C3636;
     font-size: 18px;
 }
 .sidebar {
     width: 30%;
-    background-color: #2D336B;
+    background-color: #FFF6DA;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 25px;
-    border-right: darkblue solid 2px;
+    border-right: #E3D4A8 solid 2px;
     padding-top: 16px;
 }
 
 .main_window {
     width: 70%;
-    background-color: #2D336B;
+    background-color: #FFF6DA;
 }
-.sidebar-buttons{
+.sidebar-buttons {
     width: 80%;
     height: 30px;
-    background-color: darkslateblue;
-    color: #FFF2F2;
-    border-color: #2D336B;
+    background-color: #A94A4A;
+    color: #FFF6DA;
+    border: 1px solid #7C3636;
+    border-radius: 6px;
+    cursor: pointer;
 }
 
 .upload_section {
@@ -80,12 +80,14 @@ body {
 
 #file_name {
     font-size: 14px;
-    color: #FFF2F2;
+    color: #7C3636;
 }
-.upload-button{
-    background-color: darkslateblue;
-    color: #FFF2F2;
-    border-color: #2D336B;
+.upload-button {
+    background-color: #EDE0BF;
+    color: #7C3636;
+    border: 1px solid #7C3636;
+    border-radius: 6px;
+    cursor: pointer;
 }
 .column_list {
     display: flex;
@@ -95,8 +97,8 @@ body {
 }
 
 .column_tag {
-    background-color: darkslateblue;
-    color: #FFF2F2;
+    background-color: #A94A4A;
+    color: #FFF6DA;
     padding: 6px 12px;
     border-radius: 12px;
     font-size: 13px;
@@ -108,40 +110,55 @@ body {
 
 .col_name {
     font-size: 13px;
-    color: #FFF2F2;
+    color: #FFF6DA;
 }
 
 .col_type {
     font-size: 11px;
-    color: #FFF2F2;
-    opacity: 0.6;
+    color: #FFF6DA;
+    opacity: 0.75;
 }
 .rules_section {
     padding: 16px;
-    border-top: 1px solid darkblue;
+    border-top: 1px solid #E3D4A8;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 20px;
 }
 
 .rules_footer {
     display: flex;
     gap: 8px;
-}
+    padding: 12px;
+    border-top: 1px solid #7C3636;
 
+}
+#rules_list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
 .rule_row {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
-    background-color: darkslateblue;
+    background-color: #A94A4A;
     padding: 8px 12px;
     border-radius: 8px;
 }
 
+.rule_top_line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
 .rule_row select, .rule_row input {
-    background-color: #2D336B;
-    color: #FFF2F2;
-    border: 1px solid darkblue;
+    background-color: #7C3636;
+    color: #FFF6DA;
+    border: 1px solid #5A2727;
     border-radius: 4px;
     padding: 4px 8px;
     height: 28px;
@@ -155,10 +172,10 @@ body {
 .rule_delete_btn {
     background: none;
     border: none;
-    color: #FFF2F2;
+    color: #FFF6DA;
     cursor: pointer;
     font-size: 14px;
-    opacity: 0.7;
+    opacity: 0.8;
     margin-left: auto;
 }
 
@@ -167,9 +184,9 @@ body {
 }
 
 .add-rule-button {
-    background-color: darkslateblue;
-    color: #FFF2F2;
-    border: none;
+    background-color: #EDE0BF;
+    color: #7C3636;
+    border: 1px solid #7C3636;
     border-radius: 6px;
     padding: 6px 16px;
     cursor: pointer;
@@ -177,11 +194,99 @@ body {
 }
 
 .run-button {
-    background-color: #4CAF50;
-    color: #FFF2F2;
+    background-color: #7C3636;
+    color: #FFF6DA;
     border: none;
     border-radius: 6px;
     padding: 6px 16px;
     cursor: pointer;
     font-size: 13px;
+}
+
+.rules-title{
+    color: #7C3636;
+    border-bottom: 1px solid #7C3636;
+}
+
+.rule_top_line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.condition_section {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #C97C7C;
+}
+
+.condition_label {
+    font-size: 12px;
+    color: #FFF6DA;
+    opacity: 0.85;
+    margin-bottom: 8px;
+}
+
+.conditions_list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.condition_row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.condition_row select,
+.condition_row input {
+    background-color: #7C3636;
+    color: #FFF6DA;
+    border: 1px solid #5A2727;
+    border-radius: 4px;
+    padding: 5px 8px;
+    height: 28px;
+    font-size: 13px;
+}
+
+.condition_delete_btn {
+    background: none;
+    border: none;
+    color: #FFF6DA;
+    opacity: 0.7;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.and_or_toggle {
+    background-color: #EDE0BF;
+    color: #7C3636;
+    border: none;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    width: fit-content;
+}
+
+.add-condition-button {
+    background-color: #EDE0BF;
+    color: #7C3636;
+    border: 1px solid #7C3636;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+.value_input::-webkit-inner-spin-button,
+.value_input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.value_input[type="number"] {
+    -moz-appearance: textfield;
 }
