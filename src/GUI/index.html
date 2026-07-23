@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="front_page_style.css">
+    <script type="module" src="one_file_page.ts"></script>
+</head>
+<body>
+    <div class="top_bar">
+        <h1 class="title_top_bar">Kæmpe titel</h1>
+    </div>
+    <div class="container">
+        <div class="sidebar">
+            <button class="sidebar-buttons">
+                1 File
+            </button>
+            <button class="sidebar-buttons">
+                2 File
+            </button>
+            <button class="sidebar-buttons">
+                3 File
+            </button>
+        </div>
+        <div class="main_window">
+            <div class="upload_section">
+                <input type="file" id="file_input" hidden>
+                <button onclick="document.getElementById('file_input').click()" class="upload-button">
+                    Upload file
+                </button>
+                <span id="file_name">No file chosen</span>
+                <button id="remove_file_btn" class="remove-button" style="display: none;"> x</button>
+            </div>
+            <div id="column_list" class="column_list"></div>
+            <div class="rules_section">
+                <div class="rules-title"> Operations</div>
+                <div id="rules_list"></div>
+                <div class="rules_footer">
+                    <button id="add_rule_btn" class="add-rule-button">+ Add rule</button>
+                    <button id="run_rules_btn" class="run-button">Run</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom_bar">
+        <h1 class="title_bottom_bar">mindre titel</h1>
+    </div>
+</body>
+</html>
