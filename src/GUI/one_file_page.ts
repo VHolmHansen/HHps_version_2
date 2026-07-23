@@ -61,4 +61,5 @@ addRuleBtn.addEventListener('click', () => {
 
 runRulesBtn.addEventListener('click', async () => {
     // collect all rules and send to Rust later
+    // this functionality here
 })
