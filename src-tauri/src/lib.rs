@@ -6,35 +6,36 @@ use tauri::State;
 use std::sync::RwLock;
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
-
+// needed for Serializing
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "UPPERCASE")]
 enum Join {
     And,
     Or,
 }
-
+// needed for Serializing
 #[derive(Debug, Deserialize, Serialize)]
 struct Condition {
     column: String,
     operator: String,
     value: String,
 }
-
+// needed for Serializing
 #[derive(Debug, Deserialize, Serialize)]
 struct ConditionGroup {
     conditions: Vec<Condition>,
     joins: Vec<Join>,
 }
-
+// needed for Serializing
 #[derive(Debug, Deserialize, Serialize)]
 struct Rule {
     operation: String,
     conditions: ConditionGroup,
 }
-
+// This functions is called when run rules is called on ts side
 #[tauri::command]
 fn run_rules(rules: Vec<Rule>) -> Result<(), String> {
+    // because of the above things, matching other things in typescript, it can read the rules
     for rule in &rules {
         println!("{:?}", rule);
     }
