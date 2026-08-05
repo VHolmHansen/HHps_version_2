@@ -5,6 +5,41 @@ use std::sync::Mutex;
 use tauri::State;
 use std::sync::RwLock;
 use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "UPPERCASE")]
+enum Join {
+    And,
+    Or,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+struct Condition {
+    column: String,
+    operator: String,
+    value: String,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+struct ConditionGroup {
+    conditions: Vec<Condition>,
+    joins: Vec<Join>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+struct Rule {
+    operation: String,
+    conditions: ConditionGroup,
+}
+
+#[tauri::command]
+fn run_rules(rules: Vec<Rule>) -> Result<(), String> {
+    for rule in &rules {
+        println!("{:?}", rule);
+    }
+    Ok(())
+}
 
 pub struct AppState {
     pub df: RwLock<Option<DataFrame>>,
@@ -103,7 +138,7 @@ pub fn run() {
         // AppState functions as a global singleton
         // when load_excel is called, the df is overriden with an actual df
         .manage(AppState { df: RwLock::new(None) })  // register state
-        .invoke_handler(tauri::generate_handler![load_excel, clear_file])
+        .invoke_handler(tauri::generate_handler![load_excel, clear_file, run_rules])
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(

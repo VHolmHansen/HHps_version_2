@@ -119,3 +119,55 @@ function addConditionRow(conditionsList: HTMLDivElement) {
         opSelect.after(valueInput)
     })
 }
+
+export interface Condition {
+    column: string
+    operator: string
+    value: string
+}
+
+export interface ConditionGroup {
+    conditions: Condition[]
+    joins: ('AND' | 'OR')[] // joins[i] connects conditions[i] and conditions[i+1]
+}
+
+export interface Rule {
+    operation: string // 'filter-rows' | 'remove-column' | ''
+    conditions: ConditionGroup
+}
+
+export function collectRules(): Rule[] {
+    const rules: Rule[] = []
+
+    rulesList.querySelectorAll(':scope > .rule_row').forEach(row => {
+        const opSelect = row.querySelector('.rule_top_line > select') as HTMLSelectElement
+        const operation = opSelect.value
+
+        const conditions: Condition[] = []
+        const joins: ('AND' | 'OR')[] = []
+
+        const conditionsList = row.querySelector('.conditions_list') as HTMLDivElement
+        conditionsList.querySelectorAll(':scope > *').forEach(el => {
+            if (el.classList.contains('and_or_toggle')) {
+                joins.push((el as HTMLElement).dataset.value as 'AND' | 'OR')
+            } else if (el.classList.contains('condition_row')) {
+                const colSelect = el.querySelector('select') as HTMLSelectElement
+                const condOpSelect = el.querySelector('.op_select') as HTMLSelectElement | null
+                const valueInput = el.querySelector('.value_input') as HTMLInputElement | null
+
+                conditions.push({
+                    column: colSelect?.value ?? '',
+                    operator: condOpSelect?.value ?? '',
+                    value: valueInput?.value ?? '',
+                })
+            }
+        })
+
+        rules.push({
+            operation,
+            conditions: { conditions, joins },
+        })
+    })
+
+    return rules
+}

@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { addRuleRow } from "./rule_making.ts"
+import { addRuleRow , collectRules} from "./rule_making.ts"
 import { setColumns, clearColumns, hasFile } from "./state.ts"
 
 const fileInput = document.getElementById('file_input') as HTMLInputElement
@@ -60,6 +60,10 @@ addRuleBtn.addEventListener('click', () => {
 })
 
 runRulesBtn.addEventListener('click', async () => {
-    // collect all rules and send to Rust later
-    // this functionality here
+    const rules = collectRules()
+    try {
+        await invoke('run_rules', { rules })
+    } catch (err) {
+        console.error('run_rules failed:', err)
+    }
 })
