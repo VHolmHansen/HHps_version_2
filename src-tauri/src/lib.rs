@@ -6,6 +6,10 @@ use tauri::State;
 use std::sync::RwLock;
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
+/*
+On the ts side, there is a specific way of setting up the different rules, the following
+is used fr the serializing of that
+ */
 // needed for Serializing
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -41,22 +45,38 @@ fn run_rules(rules: Vec<Rule>) -> Result<(), String> {
     }
     Ok(())
 }
-
+// the app state, i obviously holds a dataframe, because of how tauri is constructed it can send
+// the dataframe across
 pub struct AppState {
     pub df: RwLock<Option<DataFrame>>,
 }
-
+/*
+a function for loading excel files, a big problem with rust polars is that there is no reading of excel
+natively in the rust version, therefore something called calamine is used for that purpose,
+ */
 #[tauri::command]
 fn load_excel(
     file_name: String,
     file_bytes: Vec<u8>,
     state: State<AppState>
 ) -> Vec<(String, String)> {
+    /*
+    Cursor is something from rust standard library, that gives it the seek, read and write abilities.
+    This is needed later for the ability of calamine to open it. From the docs:
+    "A Cursor wraps an in-memory buffer and provides it with a Seek implementation."
+     */
     let cursor = Cursor::new(file_bytes);
-
+    /*
+    The rs part of it, is because it require an object that have the read seek functionality
+    Calamine have the Xlsx type, that it can use, to read it, where we then have the workbook object
+     */
     let mut workbook: Xlsx<_> = open_workbook_from_rs(cursor)
         .expect("failed to open xlsx");
-
+    /*
+    A function for getting a specific sheet of an xlsx file.
+    As a xlsx file can have multiple sheets inside of it, this gets specifically the first one
+    might need to change later
+     */
     let sheet = workbook
         .worksheet_range_at(0)
         .expect("no sheets found")
@@ -153,3 +173,4 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
