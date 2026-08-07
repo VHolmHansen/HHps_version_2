@@ -54,26 +54,34 @@ fileInput.addEventListener('change', (e) => {
         reader.readAsArrayBuffer(file)
     }
 })
-
+// when a file is added, there is the option to remove it
 remove_button.addEventListener('click', async () => {
+    // this calls the rust backend, for clearing the file when removed
     await invoke('clear_file');
+    // adds back the former text
     fileName.textContent = 'No file chosen'
     fileInput.value = ''
+    // removes the remove button
     remove_button.style.display = 'none'
+    // if any rule was in the process of being made, that is also removed
     while (columnList.firstChild) {
         columnList.removeChild(columnList.firstChild);
     }
     rulesList.innerHTML = ''
     clearColumns()
+    // disables the add rule button, since no file is chosen
     addRuleBtn.disabled = true
 })
-
+// add rule button
 addRuleBtn.addEventListener('click', () => {
+    // calls a function, to add a rule
     addRuleRow()
 })
-
+// a function for running the rules
 runRulesBtn.addEventListener('click', async () => {
+    // first it collect all the rules
     const rules = collectRules()
+    // it then uses the backend, to apply the rules
     try {
         await invoke('run_rules', { rules })
     } catch (err) {
