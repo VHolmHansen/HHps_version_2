@@ -1,3 +1,5 @@
+mod running_rules;
+
 use calamine::{Reader, Xlsx, open_workbook_from_rs, Data};
 use polars::prelude::*;
 use std::io::Cursor;
@@ -6,6 +8,7 @@ use tauri::State;
 use std::sync::RwLock;
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
+use crate::running_rules::run_rules_impl;
 /*
 On the ts side, there is a specific way of setting up the different rules, the following
 is used fr the serializing of that
@@ -38,11 +41,20 @@ struct Rule {
 }
 // This functions is called when run rules is called on ts side
 #[tauri::command]
-fn run_rules(rules: Vec<Rule>) -> Result<(), String> {
+fn run_rules(rules: Vec<Rule>, state: State<AppState>) -> Result<(), String> {
     // because of the above things, matching other things in typescript, it can read the rules
     for rule in &rules {
         println!("{:?}", rule);
     }
+    let df = {
+        let guard = state.df.read().map_err(|_| "lock poisoned".to_string())?;
+        guard.clone().ok_or_else(|| "no file loaded".to_string())?
+    };
+
+    let new_df = run_rules_impl(df, rules).map_err(|e| e.to_string())?;
+
+    let mut guard = state.df.write().map_err(|_| "lock poisoned".to_string())?;
+    *guard = Some(new_df);
     Ok(())
 }
 // the app state, i obviously holds a dataframe, because of how tauri is constructed it can send
@@ -75,33 +87,39 @@ fn load_excel(
     /*
     A function for getting a specific sheet of an xlsx file.
     As a xlsx file can have multiple sheets inside of it, this gets specifically the first one
-    might need to change later
+    might need to change later, to focus on which sheet is to be used
      */
     let sheet = workbook
         .worksheet_range_at(0)
         .expect("no sheets found")
         .expect("failed to read sheet");
-
+    // makes an iterator over all the different rows
     let mut rows = sheet.rows();
-
+    // Finds the different titles to the different columns, by simply collecting the first row
     let headers: Vec<String> = rows
         .next()
         .unwrap()
         .iter()
         .map(|c| c.to_string())
         .collect();
-
-    // collect into columns instead of rows
+    // this wants to collect the data into columns, we know this size by the headers
     let mut columns_data: Vec<Vec<Data>> = vec![vec![]; headers.len()];
+    // this collects the data
     for row in rows {
+        // iterates over the different rows
         for (col_idx, cell) in row.iter().enumerate() {
+            // a sanity check
             if col_idx < headers.len() {
+                // pushing it to the data cell
                 columns_data[col_idx].push(cell.clone());
             }
         }
     }
 
-    // build each series by checking what type the data actually is
+    /*
+    We need to make the data into a series such that it can be collected into a dataframe
+    THe series are being build by checking what the different data types are
+     */
     let series: Vec<Series> = headers.iter().enumerate().map(|(col_idx, name)| {
         let col_data = &columns_data[col_idx];
 

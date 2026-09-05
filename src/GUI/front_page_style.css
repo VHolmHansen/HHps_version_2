@@ -30,6 +30,7 @@ body {
     display: flex;
     width: 100%;
     flex: 1;
+    min-height: 0;
 }
 
 .bottom_bar {
@@ -60,6 +61,9 @@ body {
 .main_window {
     width: 70%;
     background-color: #FFF6DA;
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* .main_window is itself a flex item of .container */
 }
 .sidebar-buttons {
     width: 80%;
@@ -124,6 +128,9 @@ body {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .rules_footer {
@@ -137,6 +144,9 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 .rule_row {
     display: flex;

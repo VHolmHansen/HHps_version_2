@@ -9,64 +9,63 @@ const OPERATORS_BY_TYPE: Record<string, string[]> = {
 }
 
 export function addRuleRow() {
-    // this checks if the columnobject, the one based around the files is current empty
-    // if it is empty it shouldn't be able to add a rule
     if (Object.keys(getColumns()).length === 0) return
 
-    // creatingt the rule row, and giving it a class for the CSS
     const row = document.createElement('div') as HTMLDivElement
     row.className = 'rule_row'
 
-    // creating a top line of the rule
     const topLine = document.createElement('div')
     topLine.className = 'rule_top_line'
-    // creating the button for selecting which operations is to be made, filter-rows, remove columns ...
     const opSelect = document.createElement('select') as HTMLSelectElement
     opSelect.innerHTML = `
         <option value="">- select operation -</option>
         <option value="filter-rows">filter rows</option>
         <option value="remove-column">Remove column</option>
     `
-    // a div created for containg the different rule fields
     const fields = document.createElement('div') as HTMLDivElement
     fields.className = 'rule_fields'
 
-    // In future there might be a need for doing something specific based on with operation is chosen
-    opSelect.addEventListener('change', () => {
-        // populate `fields` based on opSelect.value
-    })
-    // a delete button, for when wanting to remove a rule
     const deleteBtn = document.createElement('button') as HTMLButtonElement
     deleteBtn.textContent = '✕'
     deleteBtn.className = 'rule_delete_btn'
     deleteBtn.addEventListener('click', () => row.remove())
-    // adding the different elements to the topline, i.e. selectin operation
+
     topLine.appendChild(opSelect)
     topLine.appendChild(fields)
     topLine.appendChild(deleteBtn)
-    // adding a div, that defines the condition section
+
     const conditionSection = document.createElement('div')
     conditionSection.className = 'condition_section'
-    // a simple label for the condtions
     const conditionLabel = document.createElement('div')
     conditionLabel.className = 'condition_label'
-    // a list of the conditions
     const conditionsList = document.createElement('div')
     conditionsList.className = 'conditions_list'
-    // a button for adding new conditions
     const addConditionBtn = document.createElement('button')
-    addConditionBtn.textContent = '+ Add condition'
     addConditionBtn.className = 'add-condition-button'
-    // using a function when wanting to add conditions
-    addConditionBtn.addEventListener('click', () => addConditionRow(conditionsList))
-    // adding the different elements to the conditon section
+
+    // operation now decides what "+" builds, and what's shown
+    opSelect.addEventListener('change', () => {
+        conditionsList.innerHTML = ''
+        if (opSelect.value === 'filter-rows') {
+            conditionLabel.textContent = 'Conditions'
+            addConditionBtn.textContent = '+ Add condition'
+            addConditionBtn.onclick = () => addConditionRow(conditionsList)
+        } else if (opSelect.value === 'remove-column') {
+            conditionLabel.textContent = 'Columns to remove'
+            addConditionBtn.style.display = 'none'
+            addConditionBtn.onclick = null
+            addColumnRow(conditionsList)
+        } else {
+            conditionLabel.textContent = ''
+            addConditionBtn.onclick = null
+        }
+    })
+
     conditionSection.appendChild(conditionLabel)
     conditionSection.appendChild(conditionsList)
     conditionSection.appendChild(addConditionBtn)
-    // adding the operation selection, and condition selecting menus to the row
     row.appendChild(topLine)
     row.appendChild(conditionSection)
-    // adding that row to list of rules
     rulesList.appendChild(row)
 }
 
@@ -167,18 +166,23 @@ export function collectRules(): Rule[] {
         // running over each condition in the condition list:
         const conditionsList = row.querySelector('.conditions_list') as HTMLDivElement
         conditionsList.querySelectorAll(':scope > *').forEach(el => {
-            // if being in a group, push the and/or to the group
             if (el.classList.contains('and_or_toggle')) {
                 joins.push((el as HTMLElement).dataset.value as 'AND' | 'OR')
             } else if (el.classList.contains('condition_row')) {
                 const colSelect = el.querySelector('select') as HTMLSelectElement
                 const condOpSelect = el.querySelector('.op_select') as HTMLSelectElement | null
                 const valueInput = el.querySelector('.value_input') as HTMLInputElement | null
-                // push the values to the conditions
                 conditions.push({
                     column: colSelect?.value ?? '',
                     operator: condOpSelect?.value ?? '',
                     value: valueInput?.value ?? '',
+                })
+            } else if (el.classList.contains('column_select_row')) {
+                const colSelect = el.querySelector('select') as HTMLSelectElement
+                conditions.push({
+                    column: colSelect?.value ?? '',
+                    operator: '',
+                    value: '',
                 })
             }
         })
@@ -190,4 +194,23 @@ export function collectRules(): Rule[] {
     })
     // return list of rules
     return rules
+}
+
+function addColumnRow(conditionsList: HTMLDivElement) {
+    const colRow = document.createElement('div')
+    colRow.className = 'column_select_row'
+
+    const colSelect = document.createElement('select') as HTMLSelectElement
+    colSelect.innerHTML =
+        `<option value="">- select column -</option>` +
+        Object.keys(getColumns()).map(c => `<option value="${c}">${c}</option>`).join('')
+
+    const removeBtn = document.createElement('button')
+    removeBtn.textContent = '✕'
+    removeBtn.className = 'condition_delete_btn'
+    removeBtn.addEventListener('click', () => colRow.remove())
+
+    colRow.appendChild(colSelect)
+    colRow.appendChild(removeBtn)
+    conditionsList.appendChild(colRow)
 }
